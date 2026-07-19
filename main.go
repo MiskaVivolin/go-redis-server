@@ -49,11 +49,18 @@ func (s *Server) Start() error {
 	return s.acceptLoop()
 }
 
+func (s *Server) handleRawMsg(rawMsg []byte) error {
+	fmt.Println(string(rawMsg))
+	return nil
+}
+
 func (s *Server) loop() error {
 	for {
 		select {
 			case rawMsg := <-s.msgCh:
-				fmt.Println(rawMsg)
+				if err := s.handleRawMsg(rawMsg); err != nil {
+					slog.Error("raw message error", "err", err)
+				}
 		case <-s.quitCh:
 			return nil
 		case p := <-s.addPeerCh:
